@@ -13,10 +13,6 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Optional floating mini player over navigation ("Display over other apps"). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <!-- Optional GPS speedometer in full screen; GPS is on only while full screen is shown. -->
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <!-- Sideloaded tool: needs to see vendor packages (com.syu.*, com.microntek.*, …). -->
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
