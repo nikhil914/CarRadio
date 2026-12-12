@@ -19,12 +19,22 @@ android {
 
     signingConfigs {
         create("sideload") {
-            // Fixed key committed to this private repo so every build (local or CI) can
-            // update the installed app without uninstalling. Not a Play Store key.
+            // Shared debug key committed to the repo so local and CI debug builds install over
+            // each other. Public, so published releases are signed with the key from secrets.
             storeFile = rootProject.file("keystore/sideload.jks")
             storePassword = "carradio"
             keyAlias = "carradio"
             keyPassword = "carradio"
+        }
+        // Release key from CI secrets. Without it, release builds fall back to the sideload key.
+        val releaseKeystore = System.getenv("CARRADIO_KEYSTORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = System.getenv("CARRADIO_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("CARRADIO_KEY_ALIAS")
+                keyPassword = System.getenv("CARRADIO_KEY_PASSWORD")
+            }
         }
     }
 
@@ -38,7 +48,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("sideload")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("sideload")
         }
     }
 
