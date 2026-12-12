@@ -64,13 +64,6 @@ class ScreenshotTest {
     @Config(qualifiers = "w853dp-h480dp-land-hdpi")
     @Test fun stationsHeadUnit() = shot("stations_headunit") { androidx.compose.material3.Surface(color = themeById("ocean").scheme().background) { StationsScreen() } }
 
-
-    @Config(qualifiers = "w853dp-h480dp-land-hdpi")
-    @Test fun radioWithSpeed() {
-        com.nik.carradio.core.UiConfig.update { it.copy(mainSpeed = true) }
-        try { shot("radio_headunit_speed") { AppRoot() } } finally { com.nik.carradio.core.UiConfig.update { it.copy(mainSpeed = false) } }
-    }
-
     @Config(qualifiers = "w853dp-h480dp-land-hdpi")
     @Test fun songHistory() {
         // Through the controller, the way the tuner reports radio text.
