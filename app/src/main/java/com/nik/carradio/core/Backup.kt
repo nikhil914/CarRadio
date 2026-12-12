@@ -29,7 +29,7 @@ object Backup {
             .put("stations", StationStore.exportObject())
             .put("ui", JSONObject().put("layout", ui.layout.name).put("cols", ui.gridColumns).put("theme", ui.themeId)
                 .put("text", ui.textScale.toDouble()).put("fsAfter", ui.fullscreenAfterSec).put("fsClock", ui.fullscreenClock)
-                .put("fsSpeed", ui.fullscreenSpeed).put("logos", ui.showLogos).put("night", ui.nightMode.name)
+                .put("logos", ui.showLogos).put("night", ui.nightMode.name)
                 .put("nightTheme", ui.nightThemeId).put("nightStart", ui.nightStart).put("nightEnd", ui.nightEnd)
                 .put("style", ui.screenStyle.name).put("cruiseNight", ui.cruiseAtNight).put("cruiseTint", ui.cruiseTint.name)
                 .put("driver", ui.driverSide.name))
@@ -58,7 +58,7 @@ object Backup {
                 gridColumns = u.optInt("cols", cur.gridColumns).coerceIn(2, 6), themeId = u.optString("theme", cur.themeId),
                 textScale = u.optDouble("text", cur.textScale.toDouble()).toFloat().coerceIn(0.8f, 1.4f),
                 fullscreenAfterSec = u.optInt("fsAfter", cur.fullscreenAfterSec), fullscreenClock = u.optBoolean("fsClock", cur.fullscreenClock),
-                fullscreenSpeed = u.optBoolean("fsSpeed", cur.fullscreenSpeed), showLogos = u.optBoolean("logos", cur.showLogos),
+                showLogos = u.optBoolean("logos", cur.showLogos),
                 nightMode = runCatching { NightMode.valueOf(u.optString("night")) }.getOrDefault(cur.nightMode),
                 nightThemeId = u.optString("nightTheme", cur.nightThemeId),
                 nightStart = u.optInt("nightStart", cur.nightStart), nightEnd = u.optInt("nightEnd", cur.nightEnd),

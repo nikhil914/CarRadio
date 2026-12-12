@@ -160,8 +160,6 @@ private fun NowPlaying(s: RadioState, modifier: Modifier, onFullscreen: () -> Un
     val data by StationStore.data.collectAsState()
     val station = remember(data, s.band, s.freqKhz) { StationLogic.find(data, s.band, s.freqKhz) }
     val accent = if (s.powered) MaterialTheme.colorScheme.primary else Grey
-    val ui by com.nik.carradio.core.UiConfig.settings.collectAsState()
-    val showSpeed = ui.mainSpeed
     BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         val wide = maxWidth > 600.dp
         val logoSize: Dp = min(maxHeight - 24.dp, if (wide) 190.dp else 120.dp).coerceAtLeast(56.dp)
@@ -179,19 +177,12 @@ private fun NowPlaying(s: RadioState, modifier: Modifier, onFullscreen: () -> Un
                 return@AnimatedContent
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Box(Modifier.combinedClickableCompat(onClick = onFullscreen)) { StationLogo(logoStation, if (showSpeed) logoSize * 0.85f else logoSize) }
-                Spacer(Modifier.width(if (showSpeed) 20.dp else 28.dp))
+                Box(Modifier.combinedClickableCompat(onClick = onFullscreen)) { StationLogo(logoStation, logoSize) }
+                Spacer(Modifier.width(28.dp))
                 Column(Modifier.weight(1f)) { NowPlayingText(s, st, band, khz, accent, freqSize, onFullscreen, center = false) }
             }
         } }
-        // Outside the crossfade, so the GPS listener is not restarted on every station change.
-        if (wide) Row(verticalAlignment = Alignment.CenterVertically) {
-            content(Modifier.weight(1f))
-            if (showSpeed) { Spacer(Modifier.width(16.dp)); SpeedPanel(Modifier.width(120.dp)) }
-        } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            content(Modifier)
-            if (showSpeed) { Spacer(Modifier.height(16.dp)); SpeedPanel() }
-        }
+        if (wide) content(Modifier.fillMaxWidth()) else content(Modifier)
     }
 }
 
