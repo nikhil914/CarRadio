@@ -19,12 +19,22 @@ android {
     }
 
     signingConfigs {
-        // Probe only: reuses the repo's sideload key. The final app gets its own key kept out of git.
+        // Debug builds use the repo's sideload key; releases use the key from secrets when set.
         create("sideload") {
             storeFile = rootProject.file("keystore/sideload.jks")
             storePassword = "carradio"
             keyAlias = "carradio"
             keyPassword = "carradio"
+        }
+        // Release key from CI secrets. Without it, release builds fall back to the sideload key.
+        val releaseKeystore = System.getenv("CARRADIO_KEYSTORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = System.getenv("CARRADIO_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("CARRADIO_KEY_ALIAS")
+                keyPassword = System.getenv("CARRADIO_KEY_PASSWORD")
+            }
         }
     }
 
@@ -32,7 +42,7 @@ android {
         getByName("debug") { signingConfig = signingConfigs.getByName("sideload") }
         getByName("release") {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("sideload")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("sideload")
         }
     }
 
