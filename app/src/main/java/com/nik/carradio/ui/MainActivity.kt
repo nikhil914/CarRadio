@@ -34,6 +34,20 @@ import kotlinx.coroutines.delay
 import com.nik.carradio.core.ReportSender
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        /** Opens Car Radio's own notification list (floating player's bell where the system shade is blocked). */
+        const val EXTRA_NOTIFICATIONS = "open_notifications"
+    }
+
+    private fun handleIntent(i: Intent?) {
+        if (i?.getBooleanExtra(EXTRA_NOTIFICATIONS, false) == true) {
+            i.removeExtra(EXTRA_NOTIFICATIONS)
+            com.nik.carradio.core.NotificationShade.panelOpen.value = true
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); handleIntent(intent) }
+
     override fun onResume() {
         super.onResume()
         com.nik.carradio.core.Updater.onResume(this)
@@ -66,6 +80,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null && RadioController.probes.value.isEmpty()) {
             RadioController.startup()
         }
+        handleIntent(intent)
         setContent {
             val ui by UiConfig.settings.collectAsState()
             val lights by CarSignals.headlights.collectAsState()
