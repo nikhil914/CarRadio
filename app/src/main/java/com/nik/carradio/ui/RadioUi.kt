@@ -131,6 +131,12 @@ private fun TopRow(s: RadioState, probing: Boolean, onEnter: () -> Unit, onTuner
             PillButton("Enter") { onEnter() }
             if (s.caps.contains(Cap.MUTE)) PillButton(if (s.muted) "Unmute" else "Mute", selected = s.muted) { RadioController.setMute(!s.muted) }
         }
+        val notif = rememberNotificationActions()
+        Box(Modifier.padding(start = 8.dp).height(48.dp).width(56.dp)
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(24.dp))
+            .combinedClickableCompat(onClick = notif.open, onLongClick = notif.quickSettings), contentAlignment = Alignment.Center) {
+            Icon(RadioIcons.Notifications, contentDescription = "Notifications", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
+        }
     }
     val scan by RadioController.scanProgress.collectAsState()
     scan?.let { p ->

@@ -28,6 +28,10 @@ Built first for an **FYT UIS8141E (SC7731E)** unit (reports "Android 13", really
 - **Persistent log**: every step is written to a file. The Log tab and "Share report" show the full trail, including the step that was running if the app was killed.
 - **Diagnostics tab**: per-method status (WORKS / MAYBE / BLOCKED / NO / CRASHED), with technical details, "Use this", "Test start", device properties, vendor packages, `libfmjni` and `/dev` nodes.
 
+## Notification button (1.6.6)
+
+Some head units block the swipe-down for the notification shade. A bell button on the Radio screen (all three styles) and on the floating player opens it through Android's StatusBarManager instead; hold the bell for quick settings. If the firmware blocks even that, Car Radio notices (its window keeps focus) and shows its own notification list: tap to open, ✕ to dismiss, Clear all. That list needs "Notification access" for Car Radio once; if the unit has no such settings screen, the panel shows an adb command to grant it.
+
 ## No location access (1.6.5)
 
 The speedometer is gone and the app no longer declares or asks for location permission, so it never turns on the GPS. It could compete with the head unit's own navigation GPS.

@@ -145,6 +145,8 @@ private fun ModernTopBar(s: RadioState, probing: Boolean, onTuner: () -> Unit, o
             RadioController.setMute(!s.muted)
         }
         if (RadioController.activeBackend?.tunerOptions?.isNotEmpty() == true) BarIcon(RadioIcons.Tune, "Tuner", onClick = onTuner)
+        val notif = rememberNotificationActions()
+        BarIcon(RadioIcons.Notifications, "Notifications", onLongClick = notif.quickSettings, onClick = notif.open)
         BarIcon(RadioIcons.Stations, "Stations", onClick = onStations)
         BarIcon(RadioIcons.More, "More", onClick = onTools)
         BarIcon(RadioIcons.Settings, "Settings", onClick = onSettings)
@@ -160,9 +162,9 @@ private fun ModernTopBar(s: RadioState, probing: Boolean, onTuner: () -> Unit, o
 
 /** 64 dp touch box around a 52 dp visible chip: the target is larger than what is drawn. */
 @Composable
-internal fun BarIcon(icon: ImageVector, label: String, active: Boolean = false, onClick: () -> Unit) {
+internal fun BarIcon(icon: ImageVector, label: String, active: Boolean = false, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    Box(Modifier.padding(start = 8.dp).size(64.dp).combinedClickableCompat(onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.padding(start = 8.dp).size(64.dp).combinedClickableCompat(onClick = onClick, onLongClick = onLongClick), contentAlignment = Alignment.Center) {
         Box(Modifier.size(52.dp).background(if (active) c.primary.copy(alpha = .22f) else c.surfaceVariant, RoundedCornerShape(16.dp)),
             contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = label, tint = if (active) c.primary else c.onSurface, modifier = Modifier.size(28.dp))
@@ -398,6 +400,8 @@ internal fun CruiseRadioScreen(onFullscreen: () -> Unit, onStations: () -> Unit,
             val scan by RadioController.scanProgress.collectAsState()
             Text(scan ?: if (s.busy) s.busyText else "", color = c.onSurfaceVariant, fontSize = 16.sp, maxLines = 1)
             Spacer(Modifier.weight(1f))
+            val notif = rememberNotificationActions()
+            CruiseIcon(RadioIcons.Notifications, "Notifications", notif.open, notif.quickSettings)
             CruiseIcon(RadioIcons.Settings, "Settings", onSettings)
         }
         Column(Modifier.fillMaxSize().padding(top = 56.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -433,8 +437,8 @@ private fun CruiseKey(icon: ImageVector, enabled: Boolean, onClick: () -> Unit, 
 }
 
 @Composable
-private fun CruiseIcon(icon: ImageVector, label: String, onClick: () -> Unit) {
-    Box(Modifier.size(64.dp).combinedClickableCompat(onClick = onClick), contentAlignment = Alignment.Center) {
+private fun CruiseIcon(icon: ImageVector, label: String, onClick: () -> Unit, onLongClick: (() -> Unit)? = null) {
+    Box(Modifier.size(64.dp).combinedClickableCompat(onClick = onClick, onLongClick = onLongClick), contentAlignment = Alignment.Center) {
         Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(30.dp))
     }
 }

@@ -109,6 +109,7 @@ fun AppRoot() {
             if (System.currentTimeMillis() - lastTouch[0] >= ui.fullscreenAfterSec * 1000L) { fullscreen = true; break }
         }
     }
+    NotificationPanelHost()
     if (fullscreen) { FullscreenRadio { fullscreen = false; lastTouch[0] = System.currentTimeMillis() }; return }
     Surface(Modifier.fillMaxSize().pointerInput(Unit) {
         // Watches touches without consuming them, to reset the idle timer.
