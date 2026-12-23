@@ -62,6 +62,9 @@ android {
                 if (project.findProperty("screenshots") == null) it.exclude("**/ScreenshotTest*")
                 it.systemProperty("roborazzi.test.record", "true")
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+                // Maven Central answers HTTP 429 for the large android-all jar; fetch it from Google's Maven Central mirror.
+                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+                it.systemProperty("robolectric.dependency.repo.id", "google-maven-central")
                 // Full assertion messages in the CI log.
                 it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL; events("failed") }
             }
