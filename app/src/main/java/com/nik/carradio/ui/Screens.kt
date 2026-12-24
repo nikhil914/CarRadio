@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -115,7 +116,8 @@ fun AppRoot() {
         // Watches touches without consuming them, to reset the idle timer.
         awaitPointerEventScope { while (true) { awaitPointerEvent(PointerEventPass.Initial); lastTouch[0] = System.currentTimeMillis() } }
     }, color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.fillMaxSize()) {
+        // Android 15+ draws apps edge to edge; keep controls clear of the status and navigation bars.
+        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             // Modern clean and Night cruise carry their own Stations / Settings entries on the Radio screen.
             val ownBar = tab == 0 && LocalScreenStyle.current != com.nik.carradio.core.ScreenStyle.CLASSIC
             if (!ownBar) TabBar(tab) { tab = it; if (it == 2) page = SettingsPage.MAIN }
@@ -361,7 +363,7 @@ internal fun RadioKeySection() {
     if (com.nik.carradio.backend.fyt.StockRadio.socFm()) Text("Do not install the proxy on this unit: here the stock radio app drives the FM chip, and the proxy would replace it, so FM stops working.",
         color = MaterialTheme.colorScheme.error, fontSize = 14.sp)
     Text("The proxy is a tiny separate app (CarRadio-proxy-*.apk on the GitHub release page) that installs as an update to the unit's own radio app, " +
-        "so the Radio icon and the hardware Radio key open Car Radio. Android only accepts it if the key matches – the line above says which file to use. " +
+        "so the Radio icon and the hardware Radio key open Tunelane. Android only accepts it if the key matches – the line above says which file to use. " +
         "To undo: Settings → Apps → Radio → Uninstall updates.", color = Grey, fontSize = 13.sp)
 }
 

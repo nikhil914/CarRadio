@@ -50,6 +50,7 @@ object Updater {
 
     /** Launch path: at most once every ~day, silent if offline. */
     fun autoCheck(ctx: Context) {
+        if (!BuildConfig.SIDELOAD) return   // Play build: Google Play updates it
         val p = RadioController.prefs
         if (!p.autoCheckUpdates || System.currentTimeMillis() - p.lastUpdateCheck < DAY_MS) return
         scope.launch {
@@ -60,7 +61,7 @@ object Updater {
         }
     }
 
-    fun check() { scope.launch { checkNow(silent = false) } }
+    fun check() { if (BuildConfig.SIDELOAD) scope.launch { checkNow(silent = false) } }
 
     private fun checkNow(silent: Boolean): State {
         val repo = RadioController.prefs.githubRepo.trim()
@@ -70,7 +71,7 @@ object Updater {
             val rel = parse(json)
             RadioController.prefs.lastUpdateCheck = System.currentTimeMillis()
             when {
-                rel == null -> State.Failed("The latest release has no Car Radio APK", "Open github.com/$repo/releases on a phone.")
+                rel == null -> State.Failed("The latest release has no Tunelane APK", "Open github.com/$repo/releases on a phone.")
                 isNewer(rel.version, BuildConfig.VERSION_NAME) -> State.Available(rel)
                 else -> State.UpToDate(BuildConfig.VERSION_NAME)
             }
@@ -96,7 +97,7 @@ object Updater {
     }
 
     fun download(ctx: Context, rel: Release) {
-        if (_state.value is State.Downloading) return
+        if (!BuildConfig.SIDELOAD || _state.value is State.Downloading) return
         scope.launch {
             val dir = File(ctx.cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
             val out = File(dir, rel.apkName)
@@ -144,9 +145,10 @@ object Updater {
      * install apps once ("Install unknown apps"); we open that page if it is not allowed.
      */
     fun install(ctx: Context, file: File) {
+        if (!BuildConfig.SIDELOAD) return
         val rel = when (val st = _state.value) { is State.Ready -> st.release; is State.NeedsPermission -> st.release; else -> null }
         if (Build.VERSION.SDK_INT >= 26 && !ctx.packageManager.canRequestPackageInstalls()) {
-            AppLog.w("Install blocked: \"Install unknown apps\" is off for Car Radio – opening that setting")
+            AppLog.w("Install blocked: \"Install unknown apps\" is off for Tunelane – opening that setting")
             if (rel != null) _state.value = State.NeedsPermission(rel, file)
             runCatching {
                 ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -163,6 +165,7 @@ object Updater {
 
     /** Back from the "Install unknown apps" page: carry on if it was switched on. */
     fun onResume(ctx: Context) {
+        if (!BuildConfig.SIDELOAD) return
         val st = _state.value as? State.NeedsPermission ?: return
         if (Build.VERSION.SDK_INT >= 26 && ctx.packageManager.canRequestPackageInstalls() && st.file.exists()) install(ctx, st.file)
     }
@@ -175,11 +178,11 @@ object Updater {
     fun describe(s: State) = when (s) {
         State.Idle -> "Not checked yet"
         State.Checking -> "Checking GitHub…"
-        is State.UpToDate -> "Car Radio ${s.version} is the latest version"
-        is State.Available -> "Car Radio ${s.release.version} is available (you have ${BuildConfig.VERSION_NAME})"
+        is State.UpToDate -> "Tunelane ${s.version} is the latest version"
+        is State.Available -> "Tunelane ${s.release.version} is available (you have ${BuildConfig.VERSION_NAME})"
         is State.Downloading -> "Downloading ${s.release.version}… ${s.percent}%"
         is State.Ready -> "Downloaded ${s.release.version}. If the installer did not open, tap Install."
-        is State.NeedsPermission -> "Downloaded ${s.release.version}. Switch on \"Allow from this source\" for Car Radio on the page that opened, come back, then tap Install."
+        is State.NeedsPermission -> "Downloaded ${s.release.version}. Switch on \"Allow from this source\" for Tunelane on the page that opened, come back, then tap Install."
         is State.Failed -> "${s.title}. ${s.hint}"
     }
 

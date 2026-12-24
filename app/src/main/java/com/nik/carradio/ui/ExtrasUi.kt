@@ -77,8 +77,8 @@ fun ExtrasSettings() {
         else if (FloatingPlayer.canDraw(ctx)) UiConfig.update { it.copy(floatingPlayer = true) }
         else { pendingFloating = true; runCatching { ctx.startActivity(FloatingPlayer.permissionIntent(ctx)) } }
     }
-    Text(if (!allowed && ui.floatingPlayer) "Allow \"Display over other apps\" for Car Radio to use it."
-        else "Drag it anywhere; tap the name to come back; × hides it until you open Car Radio again.", color = Grey, fontSize = 13.sp)
+    Text(if (!allowed && ui.floatingPlayer) "Allow \"Display over other apps\" for Tunelane to use it."
+        else "Drag it anywhere; tap the name to come back; × hides it until you open Tunelane again.", color = Grey, fontSize = 13.sp)
     SwitchRow("Keep a history of song titles (radio text)", ui.songHistory) { v -> UiConfig.update { it.copy(songHistory = v) } }
 }
 

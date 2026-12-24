@@ -1,10 +1,18 @@
 name: Build APK
 on:
   push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**/*.md"]
+  pull_request:
+    paths-ignore: ["docs/**", "**/*.md"]
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -12,11 +20,12 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew testDebugUnitTest lintDebug assembleRelease
+      # The play bundle is built unsigned here, only to prove the Play flavor compiles and shrinks.
+      - run: ./gradlew testGithubDebugUnitTest lintGithubDebug lintPlayRelease assembleRelease :app:bundlePlayRelease
       - uses: actions/upload-artifact@v4
         with:
           name: CarRadio-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          path: app/build/outputs/apk/github/release/app-github-release.apk
       - uses: actions/upload-artifact@v4
         with:
           name: SendToCar-apk

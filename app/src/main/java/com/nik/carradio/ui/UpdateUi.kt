@@ -30,12 +30,13 @@ import com.nik.carradio.core.Updater
 /** One-line banner on the Radio screen, only while an update is available or downloading. */
 @Composable
 fun UpdateBanner() {
+    if (!com.nik.carradio.BuildConfig.SIDELOAD) return
     val st by Updater.state.collectAsState()
     val ctx = LocalContext.current
     val (text, action) = when (val s = st) {
-        is Updater.State.Available -> "Car Radio ${s.release.version} is available" to ("Update" to { Updater.download(ctx, s.release) })
+        is Updater.State.Available -> "Tunelane ${s.release.version} is available" to ("Update" to { Updater.download(ctx, s.release) })
         is Updater.State.Downloading -> "Downloading ${s.release.version}… ${s.percent}%" to null
-        is Updater.State.NeedsPermission -> "Allow Car Radio to install updates, then tap Install" to ("Install" to { Updater.install(ctx, s.file) })
+        is Updater.State.NeedsPermission -> "Allow Tunelane to install updates, then tap Install" to ("Install" to { Updater.install(ctx, s.file) })
         else -> return
     }
     Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), shape = RoundedCornerShape(12.dp),
@@ -65,6 +66,6 @@ fun UpdateSettings() {
         }
     }
     SwitchRow("Check once a day when the unit is online", auto) { auto = it; prefs.autoCheckUpdates = it }
-    Text("Updates come from the GitHub releases of ${prefs.githubRepo}. The first time, Android asks you to allow Car Radio to install apps. " +
+    Text("Updates come from the GitHub releases of ${prefs.githubRepo}. The first time, Android asks you to allow Tunelane to install apps. " +
         "Your stations and settings are kept.", color = Grey, fontSize = 13.sp)
 }

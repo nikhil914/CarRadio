@@ -111,7 +111,7 @@ object DeviceInfo {
     /** Plain-language verdict on whether the Radio-key proxy can replace com.syu.radio. */
     fun proxyVerdict(ctx: Context): String {
         val s = signing(ctx, "com.syu.radio") ?: return "com.syu.radio not installed – the Radio-key proxy is not needed/possible"
-        if (s.isProxy) return "Radio-key proxy is INSTALLED (Radio icon opens Car Radio). Remove: Settings → Apps → Radio → Uninstall updates"
+        if (s.isProxy) return "Radio-key proxy is INSTALLED (Radio icon opens Tunelane). Remove: Settings → Apps → Radio → Uninstall updates"
         val key = s.aospKey
         val shared = s.sharedUser?.let { ", sharedUserId=$it" } ?: ""
         return when {

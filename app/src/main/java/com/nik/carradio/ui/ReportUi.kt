@@ -57,7 +57,7 @@ fun SendReportDialog(onClose: () -> Unit) {
                 SendMode.MENU -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Choose how to get the report to your phone:", color = Color(0xFF90A4AE))
                     Button(onClick = { mode = SendMode.QR }, modifier = Modifier.fillMaxWidth()) { Text("Show QR codes (works offline)") }
-                    Button(onClick = {
+                    if (com.nik.carradio.BuildConfig.SIDELOAD) Button(onClick = {
                         mode = SendMode.UPLOADING
                         scope.launch {
                             result = ReportSender.fileGitHubIssue(ctx)

@@ -109,8 +109,8 @@ private fun NotificationPanel(onClose: () -> Unit) {
         text = {
             when {
                 !allowed -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("This unit's firmware blocks Android's notification shade, so Car Radio can show the notifications itself.", fontSize = 17.sp)
-                    Text("Allow \"Notification access\" for Car Radio once. Nothing is stored or sent anywhere.", fontSize = 17.sp, color = Grey)
+                    Text("This unit's firmware blocks Android's notification shade, so Tunelane can show the notifications itself.", fontSize = 17.sp)
+                    Text("Allow \"Notification access\" for Tunelane once. Nothing is stored or sent anywhere.", fontSize = 17.sp, color = Grey)
                     PillButton("Allow notification access", selected = true) {
                         if (!NotificationShade.openAccessSettings(ctx)) noSettings = true
                     }
@@ -120,7 +120,7 @@ private fun NotificationPanel(onClose: () -> Unit) {
                         PillButton("Copy command") { copyText(ctx, NotificationShade.adbGrantCommand(ctx)) }
                     }
                 }
-                !connected -> Text("Connecting to notifications… If this stays empty, turn Car Radio's notification access off and on again.", fontSize = 17.sp, color = Grey)
+                !connected -> Text("Connecting to notifications… If this stays empty, turn Tunelane's notification access off and on again.", fontSize = 17.sp, color = Grey)
                 items.isEmpty() -> Text("No notifications", fontSize = 18.sp, color = Grey)
                 else -> LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(items, key = { it.key }) { n -> NotificationRow(n) { NotificationReader.open(n); onClose() } }

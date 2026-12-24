@@ -201,7 +201,7 @@ object RadioController : BackendHost {
     private fun waitingForStockRadio(b: RadioBackend): Boolean {
         if (b.id != "fyt" || !StockRadio.socFm() || AppState.foreground) return false
         retryWhenShown = true
-        AppLog.i("FYT: will start the radio when Car Radio is opened (the stock radio app needs it in front)")
+        AppLog.i("FYT: will start the radio when Tunelane is opened (the stock radio app needs it in front)")
         return true
     }
 
@@ -212,12 +212,12 @@ object RadioController : BackendHost {
         // tune the last station, which opens that screen once.
         val fyt = active as? FytMcuBackend
         if (state.powered && fyt != null && fyt.needsScreen && !retryWhenShown) {
-            AppLog.i("Car Radio opened – the tuner does not obey yet, tuning ${prefs.lastFreq(Band.FM)} kHz through the stock radio screen")
+            AppLog.i("Tunelane opened – the tuner does not obey yet, tuning ${prefs.lastFreq(Band.FM)} kHz through the stock radio screen")
             tune(prefs.lastFreq(Band.FM), Band.FM); return
         }
         if (!retryWhenShown || state.powered) return
         retryWhenShown = false
-        AppLog.i("Car Radio opened – retrying radio on")
+        AppLog.i("Tunelane opened – retrying radio on")
         powerOn()
     }
 
@@ -387,7 +387,7 @@ object RadioController : BackendHost {
         if (StationLogic.visible(d).size < 2) { AppLog.i("Wheel redirect skipped: fewer than 2 stations in this group"); return }
         recent(lastKeyStep, up)?.let { (_, t, _) ->
             // Car Radio already moved for this press; the vendor jump is the same press: go back.
-            AppLog.i("Wheel ${if (up) "next" else "previous"}: same press Car Radio already handled – back to ${t.second} kHz")
+            AppLog.i("Wheel ${if (up) "next" else "previous"}: same press Tunelane already handled – back to ${t.second} kHz")
             tune(t.second, t.first); return
         }
         val next = StationLogic.neighbour(d, fromBand, fromKhz, up) ?: return

@@ -275,11 +275,11 @@ object FullTest {
             val best = wins.firstOrNull()
             if (best != null) {
                 RadioController.prefs.fytTuneSpec = best.encode()
-                lines += "Saved for Car Radio: ${best.label()} – tapping a station now uses it first."
+                lines += "Saved for Tunelane: ${best.label()} – tapping a station now uses it first."
             }
             sections["SUMMARY"] = lines
             add("summary", if (best != null) Outcome.PASS else Outcome.INFO,
-                if (best != null) "Direct tuning works with ${best.label()} – saved, Car Radio uses it now"
+                if (best != null) "Direct tuning works with ${best.label()} – saved, Tunelane uses it now"
                 else "No direct-tune format worked on this unit; see the report for what the tuner did")
         }
     }
@@ -389,7 +389,7 @@ object FullTest {
             val ok = waitFor(4000) { near(freq, to) }
             log(if (ok) Outcome.PASS else Outcome.FAIL, "Launch extras freq/frequency/FREQ/fm_freq: ${if (ok) "reached" else if (freq != from) "moved to ${Freq.format(Band.FM, freq)}" else "no change"}")
         }
-        step("stock.back", "Stock radio app", "Back to Car Radio") { bringBack(); pause(1500); log(Outcome.INFO, "Back · sys.app_id=${appId()} · tuner at ${Freq.format(Band.FM, freq)}") }
+        step("stock.back", "Stock radio app", "Back to Tunelane") { bringBack(); pause(1500); log(Outcome.INFO, "Back · sys.app_id=${appId()} · tuner at ${Freq.format(Band.FM, freq)}") }
 
         // F. The SoC FM library directly (may conflict with the stock app: last, crash-guarded).
         step("native.load", "FM chip library", "Load libfmjni", risky = true) {
@@ -437,7 +437,7 @@ object FullTest {
     fun report(): String = buildString {
         val st = _status.value
         val f = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
-        appendLine("=== Car Radio full radio test ${BuildConfig.VERSION_NAME} ===")
+        appendLine("=== Tunelane full radio test ${BuildConfig.VERSION_NAME} ===")
         appendLine("Started ${if (st.startedAt > 0) f.format(Date(st.startedAt)) else "?"}, ${if (st.finished) "finished" else if (st.running) "RUNNING" else "NOT FINISHED"}" +
             (if (st.endedAt > st.startedAt && st.startedAt > 0) " in ${(st.endedAt - st.startedAt) / 1000} s" else "") +
             (st.interruptedAt?.let { " – app closed during step $it" } ?: ""))

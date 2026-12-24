@@ -121,12 +121,12 @@ fun buildReport(ctx: Context): String = ReportSender.build(ctx, full = true)
 
 fun copyText(ctx: Context, text: String) {
     val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    cm.setPrimaryClip(ClipData.newPlainText("Car Radio report", text))
+    cm.setPrimaryClip(ClipData.newPlainText("Tunelane report", text))
     Toast.makeText(ctx, "Copied to clipboard", Toast.LENGTH_SHORT).show()
 }
 
 fun shareText(ctx: Context, text: String) {
-    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, "Car Radio report")
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, "Tunelane report")
     runCatching { ctx.startActivity(Intent.createChooser(send, "Share report").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         .onFailure { copyText(ctx, text) }
 }
