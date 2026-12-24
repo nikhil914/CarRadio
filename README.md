@@ -1,8 +1,13 @@
-# Car Radio
+# Tunelane (Car Radio)
 
-A generic FM/AM radio app for Android car head units. It doesn't assume one hardware path. At start it probes every known way to control a tuner, picks the best working one, falls back automatically, and explains every failure in plain language.
+Tunelane is a generic FM/AM radio app for Android car head units. It doesn't assume one hardware path. At start it probes every known way to control a tuner, picks the best working one, falls back automatically, and explains every failure in plain language.
 
 Built first for an **FYT UIS8141E (SC7731E)** unit (reports "Android 13", really Android 8.1, build `OPM2.171019.012`), but it works on any unit that matches one of the methods below.
+
+## Builds
+
+- **github** flavor: the sideload APK on GitHub Releases, with the in-app updater (`./gradlew :app:assembleGithubRelease`).
+- **play** flavor: the Google Play bundle, without the updater and the developer upload tools (`./gradlew :app:bundlePlayRelease`, or the "Play bundle" workflow). Store setup, listing and declarations: [docs/play-store](docs/play-store/README.md). Privacy policy: https://nikhil914.github.io/tunelane/privacy/
 
 ## Radio methods (tried in this order)
 

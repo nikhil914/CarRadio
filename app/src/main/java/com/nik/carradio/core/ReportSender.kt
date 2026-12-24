@@ -27,7 +27,7 @@ object ReportSender {
     private const val ISSUE_MAX_CHARS = 60_000
 
     fun build(ctx: Context, full: Boolean): String = buildString {
-        appendLine("=== Car Radio report ${com.nik.carradio.BuildConfig.VERSION_NAME} ===")
+        appendLine("=== Tunelane report ${com.nik.carradio.BuildConfig.VERSION_NAME} ===")
         DeviceInfo.report(ctx).forEach { appendLine(it) }
         appendLine()
         appendLine("=== Probes ===")

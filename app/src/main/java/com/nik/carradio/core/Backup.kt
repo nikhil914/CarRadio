@@ -46,9 +46,9 @@ object Backup {
     /** Validates first, then replaces everything. Returns a one-line summary. */
     suspend fun restore(ctx: Context, uri: Uri): String = withContext(Dispatchers.IO) {
         val text = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } ?: error("Cannot read that file")
-        val o = runCatching { JSONObject(text) }.getOrElse { throw RadioException("Not a Car Radio backup", "The file is not valid JSON.") }
-        if (o.optString("format") != FORMAT) throw RadioException("Not a Car Radio backup", "Choose a file made with Settings → Back up.")
-        if (o.optInt("version") > 1) throw RadioException("Backup is from a newer Car Radio", "Update the app, then restore.")
+        val o = runCatching { JSONObject(text) }.getOrElse { throw RadioException("Not a Tunelane backup", "The file is not valid JSON.") }
+        if (o.optString("format") != FORMAT) throw RadioException("Not a Tunelane backup", "Choose a file made with Settings → Back up.")
+        if (o.optInt("version") > 1) throw RadioException("Backup is from a newer Tunelane", "Update the app, then restore.")
         val st = o.optJSONObject("stations") ?: throw RadioException("Backup has no station list")
         val d = StationStore.importObject(st)
 

@@ -58,6 +58,11 @@ import com.nik.carradio.core.UiConfig
 enum class SettingsSection(val label: String) {
     APPEARANCE("Appearance"), DAY_NIGHT("Day and night"), RADIO("Radio and tuner"), KEYS("Keys and steering wheel"),
     STATIONS("Stations and backup"), EXTRAS("Floating player and history"), UPDATES("Updates"), ADVANCED("Reports and advanced"),
+    ;
+    companion object {
+        /** The Play build has no Updates section: Google Play updates it. */
+        val shown: List<SettingsSection> = if (BuildConfig.SIDELOAD) entries else entries - UPDATES
+    }
 }
 
 /**
@@ -71,7 +76,7 @@ fun SettingsScreen(onOpen: (SettingsPage) -> Unit = {}) {
         if (maxWidth > 600.dp) {
             Row(Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.width(250.dp).fillMaxHeight().padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    items(SettingsSection.entries) { s -> NavRow(s.label, s == section) { section = s } }
+                    items(SettingsSection.shown) { s -> NavRow(s.label, s == section) { section = s } }
                 }
                 Box(Modifier.width(1.dp).fillMaxHeight().background(Grey.copy(alpha = .2f)))
                 SectionContent(section, onOpen, Modifier.weight(1f))
@@ -79,7 +84,7 @@ fun SettingsScreen(onOpen: (SettingsPage) -> Unit = {}) {
         } else {
             Column(Modifier.fillMaxSize()) {
                 LazyRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(SettingsSection.entries) { s -> FilterChip(selected = s == section, onClick = { section = s }, label = { Text(s.label) }) }
+                    items(SettingsSection.shown) { s -> FilterChip(selected = s == section, onClick = { section = s }, label = { Text(s.label) }) }
                 }
                 SectionContent(section, onOpen, Modifier.weight(1f))
             }
@@ -233,7 +238,7 @@ private fun RadioSettings() {
     if (com.nik.carradio.backend.fyt.StockRadio.socFm()) {
         var flash by remember { mutableStateOf(prefs.allowStockFlash) }
         SwitchRow("If needed, open the unit's own Radio app for a moment to start the FM chip", flash) { flash = it; prefs.allowStockFlash = it }
-        Text("On this unit the built-in Radio app drives the FM chip, so Car Radio keeps it running in the background. " +
+        Text("On this unit the built-in Radio app drives the FM chip, so Tunelane keeps it running in the background. " +
             "It first tries without showing it; this switch allows a short flash of its screen when that is not enough.", color = Grey, fontSize = 13.sp)
     }
     SectionHeader("Tuner: region, AF, TA, stereo, LOC/DX")
@@ -257,8 +262,10 @@ private fun KeySettings() {
     SwitchRow("When the unit's own next/prev moves the tuner (FYT), follow my station group instead", wheel) { wheel = it; prefs.wheelUsesStations = it }
     Text("Rotary knob and D-pad: turn or press arrows to move between controls; the focused one gets a thick ring in the theme colour. " +
         "Press OK / the knob to use it. Mute and volume keys are handled by the unit itself.", color = Grey, fontSize = 13.sp)
-    SectionHeader("Radio key")
-    RadioKeySection()
+    if (BuildConfig.SIDELOAD) {
+        SectionHeader("Radio key")
+        RadioKeySection()
+    }
 }
 
 // ============================================================================ Stations and backup
@@ -287,12 +294,14 @@ private fun AdvancedSettings(onOpen: (SettingsPage) -> Unit) {
         Button(onClick = { onOpen(SettingsPage.DIAGNOSTICS) }, modifier = Modifier.height(64.dp)) { Text("Diagnostics and reports", fontSize = 16.sp) }
         OutlinedButton(onClick = { onOpen(SettingsPage.LOG) }, modifier = Modifier.height(64.dp)) { Text("Log", fontSize = 16.sp) }
     }
-    SectionHeader("Reports")
-    Text("GitHub upload: paste a fine-grained token with \"Issues: Read and write\" on the repo below (add \"Contents: Read and write\" only if you want to upload firmware files from Diagnostics). It stays on this unit only and is never put in backups.", color = Grey, fontSize = 13.sp)
-    OutlinedTextField(repo, { repo = it }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("Repository (owner/name)") })
-    OutlinedTextField(token, { token = it }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("Token") },
-        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
-    Button(onClick = { prefs.githubRepo = repo; prefs.githubToken = token; AppLog.i("GitHub upload settings saved (token ${if (token.isBlank()) "cleared" else "set"})") }) { Text("Save GitHub settings") }
+    if (BuildConfig.SIDELOAD) {
+        SectionHeader("Reports")
+        Text("GitHub upload: paste a fine-grained token with \"Issues: Read and write\" on the repo below (add \"Contents: Read and write\" only if you want to upload firmware files from Diagnostics). It stays on this unit only and is never put in backups.", color = Grey, fontSize = 13.sp)
+        OutlinedTextField(repo, { repo = it }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("Repository (owner/name)") })
+        OutlinedTextField(token, { token = it }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("Token") },
+            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+        Button(onClick = { prefs.githubRepo = repo; prefs.githubToken = token; AppLog.i("GitHub upload settings saved (token ${if (token.isBlank()) "cleared" else "set"})") }) { Text("Save GitHub settings") }
+    }
     SectionHeader("Radio methods")
     Text("Methods disabled after a crash: " + crashed.value.ifEmpty { setOf("none") }.joinToString(), color = Grey)
     OutlinedButton(enabled = crashed.value.isNotEmpty(), onClick = { RadioController.reenableCrashed(); crashed.value = emptySet() }) { Text("Re-enable crashed methods") }

@@ -14,9 +14,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -26,7 +31,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Test, lint and build release
-        run: ./gradlew testDebugUnitTest lintDebug :app:assembleRelease :radioproxy:assembleRelease
+        run: ./gradlew testGithubDebugUnitTest lintGithubDebug :app:assembleGithubRelease :radioproxy:assembleRelease
 
       - name: Name the APK
         id: apk
@@ -37,7 +42,7 @@ jobs:
             echo "::error::Tag $TAG does not match versionName $VERSION in app/build.gradle.kts"; exit 1
           fi
           OUT="CarRadio-$VERSION.apk"
-          cp app/build/outputs/apk/release/app-release.apk "$OUT"
+          cp app/build/outputs/apk/github/release/app-github-release.apk "$OUT"
           cp radioproxy/build/outputs/apk/aospTestkey/release/radioproxy-aospTestkey-release.apk CarRadio-proxy-aospTestkey.apk
           cp radioproxy/build/outputs/apk/aospPlatform/release/radioproxy-aospPlatform-release.apk CarRadio-proxy-aospPlatform.apk
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
@@ -52,12 +57,12 @@ jobs:
 
           SHA-256: \`${{ steps.apk.outputs.sha }}\`
 
-          Optional Radio-key proxy (replaces the unit's com.syu.radio so its Radio icon opens Car Radio).
-          Install only the one named in Car Radio → Settings → Radio key. Undo: Settings → Apps → Radio → Uninstall updates."
+          Optional Radio-key proxy (replaces the unit's com.syu.radio so its Radio icon opens Tunelane).
+          Install only the one named in Tunelane → Settings → Radio key. Undo: Settings → Apps → Radio → Uninstall updates."
           if gh release view "${{ steps.apk.outputs.tag }}" >/dev/null 2>&1; then
             gh release upload "${{ steps.apk.outputs.tag }}" "${{ steps.apk.outputs.file }}" CarRadio-proxy-*.apk --clobber
           else
             gh release create "${{ steps.apk.outputs.tag }}" "${{ steps.apk.outputs.file }}" CarRadio-proxy-*.apk \
-              --target "${{ github.sha }}" --title "Car Radio ${{ steps.apk.outputs.tag }}" \
+              --target "${{ github.sha }}" --title "Tunelane ${{ steps.apk.outputs.tag }}" \
               --notes "$NOTES" --generate-notes
           fi

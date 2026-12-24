@@ -93,7 +93,7 @@ fun TunerSettings() {
             AlertDialog(
                 onDismissRequest = { confirm = null },
                 title = { Text("Change region to ${b.regions[i]}?") },
-                text = { Text("The tuner changes its band limits and steps, and it may clear the stock radio's presets. Car Radio's own station list is kept.") },
+                text = { Text("The tuner changes its band limits and steps, and it may clear the stock radio's presets. Tunelane's own station list is kept.") },
                 confirmButton = { TextButton(onClick = { confirm = null; RadioController.setRegion(i) }) { Text("Change") } },
                 dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } },
             )

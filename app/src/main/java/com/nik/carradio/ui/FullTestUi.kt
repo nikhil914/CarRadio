@@ -63,7 +63,7 @@ fun FullTestCard() {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Full radio test", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
             Text("Tries every known way to control the tuner (FYT MCU and SoC-FM command formats, step, seek, presets, the stock radio app, " +
-                "the FM chip library) and records exactly what worked. About 4 minutes. If a working tune format is found, Car Radio uses it at once.",
+                "the FM chip library) and records exactly what worked. About 4 minutes. If a working tune format is found, Tunelane uses it at once.",
                 color = Grey, fontSize = 14.sp)
             when {
                 st.running -> {
@@ -86,7 +86,7 @@ fun FullTestCard() {
 
             if (lines.isNotEmpty()) {
                 if (!st.running) FlowRowCompat {
-                    Button(enabled = !busy, onClick = {
+                    if (BuildConfig.SIDELOAD) Button(enabled = !busy, onClick = {
                         busy = true; msg = "Uploading…"
                         scope.launch {
                             val r = ReportSender.fileLongIssue("Full radio test ${BuildConfig.VERSION_NAME}", FullTest.report())
@@ -108,7 +108,7 @@ fun FullTestCard() {
                 }
             }
 
-            if (!st.running) {
+            if (!st.running && BuildConfig.SIDELOAD) {
                 Text("Optional: upload this unit's radio firmware files", fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp))
                 Text("Copies com.syu.ms, the stock radio app and the FM library from this unit to a new \"device-dumps-…\" branch of your repo, so the exact " +
                     "firmware can be decoded. Needs the token to also have \"Contents: Read and write\". If your repo is public, the files are public too.",
@@ -128,7 +128,7 @@ fun FullTestCard() {
         onDismissRequest = { confirm = false },
         title = { Text("Start the full radio test?") },
         text = { Text("Engine running (or ignition on), antenna connected, parked. About 4 minutes: the radio jumps between stations, " +
-            "the stock radio app opens for a moment, and the controls are paused. Keep Car Radio on screen. " +
+            "the stock radio app opens for a moment, and the controls are paused. Keep Tunelane on screen. " +
             "At the end it goes back to the station you are on now.") },
         confirmButton = { TextButton(onClick = { confirm = false; FullTest.start(resume = false) }) { Text("Start", fontSize = 17.sp) } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } },

@@ -111,7 +111,7 @@ class FytMcuBackend : RadioBackend {
 
     private fun screenAllowed(h: BackendHost): Boolean {
         val why = when {
-            !AppState.foreground -> "Car Radio is not in front"
+            !AppState.foreground -> "Tunelane is not in front"
             !h.prefs.allowStockFlash -> "disabled in Settings"
             System.currentTimeMillis() - lastScreenAt < SCREEN_COOLDOWN_MS -> "opened ${(System.currentTimeMillis() - lastScreenAt) / 1000} s ago"
             else -> return true
@@ -304,7 +304,7 @@ class FytMcuBackend : RadioBackend {
                         keyFresh -> onVendorTune(h, prev, khz)
                         held != null && holdReasserts < 2 -> {
                             holdReasserts++
-                            AppLog.i("FYT: tuner jumped to $khz kHz right after Car Radio tuned ${held.first} – going back (${holdReasserts}/2)")
+                            AppLog.i("FYT: tuner jumped to $khz kHz right after Tunelane tuned ${held.first} – going back (${holdReasserts}/2)")
                             h.onVendorOverride(Freq.bandOf(held.first), held.first)
                         }
                         now > expectUntil -> onVendorTune(h, prev, khz)
@@ -525,7 +525,7 @@ class FytMcuBackend : RadioBackend {
         val target = Freq.clamp(band, khz)
         if (StockRadio.socFm() && !executorOk && band == Band.FM && wakeScreen(host, target, "tune")) return
         if (!ensureExecutor(host, "tune")) throw RadioException("The stock radio app is not running",
-            "On this unit it drives the FM chip. Open the stock Radio app once, then come back to Car Radio.")
+            "On this unit it drives the FM chip. Open the stock Radio app once, then come back to Tunelane.")
         if (currentBand() != null && currentBand() != band) setBand(host, band)
         if (abs(reportedKhz - target) < 5) return
         if (reportedKhz <= 0) {
@@ -609,7 +609,7 @@ class FytMcuBackend : RadioBackend {
             if (stepKhz > 0 && abs(target - before) < stepKhz) break
             val ok = if (host.prefs.fytVariant("step") < 0) runLearning(host, "step", stepVariants(up), 2000) { reportedKhz != before } != null
                 else { expect(); stepVariants(up)[host.prefs.fytVariant("step")].send(radio!!); waitFor(2000) { reportedKhz != before } }
-            if (!ok) throw RadioException("The tuner ignores tuning commands from Car Radio",
+            if (!ok) throw RadioException("The tuner ignores tuning commands from Tunelane",
                 "It plays ${Freq.format(band, reportedKhz)}. Run Settings → Advanced → Diagnostics → Learn tuner commands and send the report.")
             if (stepKhz == 0) stepKhz = abs(reportedKhz - before)
             if ((up && reportedKhz > target) || (!up && reportedKhz < target)) break   // between two steps

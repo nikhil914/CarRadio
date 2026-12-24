@@ -6,15 +6,32 @@ plugins {
 
 android {
     namespace = "com.nik.carradio"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.nik.carradio"
         // Head units in the field run Android 6 – 13; 21 keeps even very old units installable.
         minSdk = 21
-        targetSdk = 34
-        versionCode = 22
-        versionName = "1.6.6"
+        // Google Play has required API 36 for new apps and updates since 31 August 2026.
+        targetSdk = 36
+        versionCode = 23
+        versionName = "1.7.0"
+    }
+
+    // github: sideload build from GitHub Releases, with the in-app updater and the developer tools.
+    // play: Google Play build. Play updates it, so no self-updater, no install or all-packages
+    // permission, and no firmware upload or Radio-key proxy (a separate system-app replacement).
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+            isDefault = true
+            buildConfigField("boolean", "SIDELOAD", "true")
+        }
+        create("play") {
+            dimension = "store"
+            buildConfigField("boolean", "SIDELOAD", "false")
+        }
     }
 
     signingConfigs {
@@ -25,6 +42,16 @@ android {
             storePassword = "carradio"
             keyAlias = "carradio"
             keyPassword = "carradio"
+        }
+        // Play upload key, never committed: CI writes it from repository secrets, locally set
+        // the same environment variables. Without them the play release is built unsigned.
+        System.getenv("UPLOAD_KEYSTORE")?.takeIf { file(it).exists() }?.let { path ->
+            create("upload") {
+                storeFile = file(path)
+                storePassword = System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("UPLOAD_KEY_ALIAS")
+                keyPassword = System.getenv("UPLOAD_KEY_PASSWORD")
+            }
         }
     }
 
@@ -38,9 +65,12 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("sideload")
+            // Signed per flavor below: a build type's key would win over the flavor's.
         }
     }
+    productFlavors.getByName("github").signingConfig = signingConfigs.getByName("sideload")
+    // The Play build must never carry the committed sideload key.
+    productFlavors.getByName("play").signingConfig = signingConfigs.findByName("upload")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
