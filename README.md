@@ -107,11 +107,20 @@ Diagnostics → **Send report** offers:
 ## Build
 
 ```
-./gradlew assembleRelease     # app/build/outputs/apk/release/app-release.apk
-./gradlew testDebugUnitTest lintDebug
+./gradlew assembleGithubRelease   # app/build/outputs/apk/github/release/app-github-release.apk
+./gradlew testGithubDebugUnitTest lintGithubDebug
 ```
 
-The `keystore/sideload.jks` key (password `carradio`) is committed on purpose. Every build, local or CI, is signed with the same key, so updates install over the previous version. It is not a Play Store key. Keep this repo private.
+The `keystore/sideload.jks` key (password `carradio`) is committed so local and CI debug builds install over each other. The repo is public, so anyone can sign with it. Published releases are signed with a separate key kept in the repo secrets:
+
+| Secret | Value |
+| --- | --- |
+| `RELEASE_KEYSTORE_BASE64` | the release keystore, base64 encoded |
+| `RELEASE_KEYSTORE_PASSWORD` | keystore password |
+| `RELEASE_KEY_ALIAS` | key alias |
+| `RELEASE_KEY_PASSWORD` | key password |
+
+Without these secrets the release workflows fall back to the sideload key. Moving an installed copy from the sideload key to the release key needs one uninstall and reinstall, because Android only installs updates signed with the same key.
 
 ## Planned enhancements
 

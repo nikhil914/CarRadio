@@ -1,0 +1,39 @@
+name: Store screenshots
+
+# Renders the Google Play screenshots from the real screens (StoreScreenshotTest) and commits
+# them to docs/play-store/screenshots on the same branch. Runs by hand, or on a pull request
+# that changes the screenshot test.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["app/src/test/java/com/nik/carradio/ui/StoreScreenshotTest.kt", ".github/workflows/store-screenshots.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :app:testGithubDebugUnitTest --tests com.nik.carradio.ui.StoreScreenshotTest -Pscreenshots=1
+      - name: Commit the screenshots
+        run: |
+          mkdir -p docs/play-store/screenshots
+          cp app/build/screenshots/store/*.png docs/play-store/screenshots/
+          git add docs/play-store/screenshots
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git -c user.name="Nikhil Ranjan" -c user.email="nikhilranjan914@gmail.com" commit -m "Update store screenshots"
+          git push

@@ -30,27 +30,31 @@ android {
         }
         create("play") {
             dimension = "store"
+            // Play package, fixed for ever after the first upload. The github build keeps
+            // com.nik.carradio so installed copies, the updater and the Radio-key proxy still work.
+            applicationId = "com.redbrickdev.carradio"
             buildConfigField("boolean", "SIDELOAD", "false")
         }
     }
 
     signingConfigs {
         create("sideload") {
-            // Fixed key committed to this private repo so every build (local or CI) can
-            // update the installed app without uninstalling. Not a Play Store key.
+            // Shared debug key committed to the repo so local and CI debug builds install over
+            // each other. Public, so published releases are signed with the key from secrets.
             storeFile = rootProject.file("keystore/sideload.jks")
             storePassword = "carradio"
             keyAlias = "carradio"
             keyPassword = "carradio"
         }
-        // Play upload key, never committed: CI writes it from repository secrets, locally set
-        // the same environment variables. Without them the play release is built unsigned.
-        System.getenv("UPLOAD_KEYSTORE")?.takeIf { file(it).exists() }?.let { path ->
-            create("upload") {
-                storeFile = file(path)
-                storePassword = System.getenv("UPLOAD_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("UPLOAD_KEY_ALIAS")
-                keyPassword = System.getenv("UPLOAD_KEY_PASSWORD")
+        // Release key from CI secrets (also the Play upload key). Without it, github releases
+        // fall back to the sideload key and the play release is built unsigned.
+        val releaseKeystore = System.getenv("CARRADIO_KEYSTORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = System.getenv("CARRADIO_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("CARRADIO_KEY_ALIAS")
+                keyPassword = System.getenv("CARRADIO_KEY_PASSWORD")
             }
         }
     }
@@ -68,9 +72,9 @@ android {
             // Signed per flavor below: a build type's key would win over the flavor's.
         }
     }
-    productFlavors.getByName("github").signingConfig = signingConfigs.getByName("sideload")
+    productFlavors.getByName("github").signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("sideload")
     // The Play build must never carry the committed sideload key.
-    productFlavors.getByName("play").signingConfig = signingConfigs.findByName("upload")
+    productFlavors.getByName("play").signingConfig = signingConfigs.findByName("release")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -89,7 +93,7 @@ android {
             all {
                 it.systemProperty("screenshots", project.findProperty("screenshots") ?: "")
                 // Robolectric renders are slow and download a 100 MB Android jar: only on request.
-                if (project.findProperty("screenshots") == null) it.exclude("**/ScreenshotTest*")
+                if (project.findProperty("screenshots") == null) it.exclude("**/*ScreenshotTest*")
                 it.systemProperty("roborazzi.test.record", "true")
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
                 // Maven Central answers HTTP 429 for the large android-all jar; fetch it from Google's Maven Central mirror.

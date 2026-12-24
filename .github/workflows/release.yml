@@ -30,7 +30,22 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::RELEASE_KEYSTORE_BASE64 is not set, signing with the sideload key"
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "CARRADIO_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
       - name: Test, lint and build release
+        env:
+          CARRADIO_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          CARRADIO_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          CARRADIO_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: ./gradlew testGithubDebugUnitTest lintGithubDebug :app:assembleGithubRelease :radioproxy:assembleRelease
 
       - name: Name the APK
@@ -53,7 +68,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTES="Signed release APK (sideload key). Installs over earlier versions.
+          NOTES="Signed release APK. Installs over earlier versions signed with the same key.
 
           SHA-256: \`${{ steps.apk.outputs.sha }}\`
 
