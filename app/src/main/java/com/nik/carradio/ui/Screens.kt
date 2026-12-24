@@ -1,6 +1,7 @@
 package com.nik.carradio.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.border
@@ -111,6 +112,14 @@ fun AppRoot() {
         }
     }
     NotificationPanelHost()
+    // Back steps out of full screen, a settings sub-page or another tab before it leaves the app.
+    BackHandler(enabled = fullscreen || tab != 0) {
+        when {
+            fullscreen -> { fullscreen = false; lastTouch[0] = System.currentTimeMillis() }
+            tab == 2 && page != SettingsPage.MAIN -> page = SettingsPage.MAIN
+            else -> tab = 0
+        }
+    }
     if (fullscreen) { FullscreenRadio { fullscreen = false; lastTouch[0] = System.currentTimeMillis() }; return }
     Surface(Modifier.fillMaxSize().pointerInput(Unit) {
         // Watches touches without consuming them, to reset the idle timer.

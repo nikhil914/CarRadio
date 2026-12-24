@@ -90,7 +90,7 @@ android {
             all {
                 it.systemProperty("screenshots", project.findProperty("screenshots") ?: "")
                 // Robolectric renders are slow and download a 100 MB Android jar: only on request.
-                if (project.findProperty("screenshots") == null) it.exclude("**/ScreenshotTest*")
+                if (project.findProperty("screenshots") == null) it.exclude("**/*ScreenshotTest*")
                 it.systemProperty("roborazzi.test.record", "true")
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
                 // Maven Central answers HTTP 429 for the large android-all jar; fetch it from Google's Maven Central mirror.
