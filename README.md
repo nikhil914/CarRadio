@@ -107,7 +107,7 @@ Diagnostics → **Send report** offers:
 ## Build
 
 ```
-./gradlew assembleRelease     # app/build/outputs/apk/release/app-release.apk
+./gradlew assembleGithubRelease   # app/build/outputs/apk/github/release/app-github-release.apk
 ./gradlew testGithubDebugUnitTest lintGithubDebug
 ```
 
