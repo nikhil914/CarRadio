@@ -49,3 +49,11 @@ jobs:
           name: Tunelane-play-bundle
           path: ${{ steps.aab.outputs.file }}
           retention-days: 30
+
+      # R8 mapping for readable crash stack traces. The bundle carries it to Play too; this copy
+      # is kept for crashes reported outside Play.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tunelane-mapping
+          path: app/build/outputs/mapping/playRelease/mapping.txt
+          retention-days: 90
