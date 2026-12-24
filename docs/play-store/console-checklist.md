@@ -23,7 +23,7 @@ Texts to paste are in `listing.md`, `app-content.md` and `testing.md` in this fo
    - Default language: English (United States) – en-US
    - App or game: App. Free or paid: Free.
    - Tick both declarations, Create app.
-5. **Warning:** the first upload fixes the package name `com.nik.carradio` for ever. It can never change.
+5. **Warning:** the first upload fixes the package name `com.redbrickdev.carradio` for ever. It can never change.
 
 ## Set up your app (Dashboard)
 
@@ -43,7 +43,7 @@ Texts to paste are in `listing.md`, `app-content.md` and `testing.md` in this fo
 16. Testing, Internal testing, Testers: create an email list with your own Gmail (and anyone with a head unit). Save.
 17. Create new release: keep Play App Signing (Google-generated key). Upload the `.aab`. Release name `1.7.0 (23)`. Release notes: paste from `listing.md`. Save, Review release, Start rollout to Internal testing.
 18. The first upload asks for the **foreground service** declaration: Policy, App content, Foreground service permissions. Pick "Media playback", paste the description from `app-content.md`, add the video link.
-19. Open the internal opt-in link on the head unit, uninstall the GitHub build first (back up stations in Settings, Stations and backup), install from Play, run the checks in `risks.md`.
+19. Open the internal opt-in link on the head unit, install from Play (it installs next to the GitHub build; move stations with Settings, Stations and backup, Back up and Restore), run the checks in `risks.md`.
 20. If R8 broke something, upload `mapping.txt` in App bundle explorer, Downloads, if it is not shown there already.
 
 ## Closed testing (14 days)

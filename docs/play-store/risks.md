@@ -20,5 +20,5 @@ These were checked in code or by CI only; nobody has run the Play build on a dev
 - **Notification listener and display over other apps** are sensitive. Both are optional and off by default, and the app says why before asking. Play has no form for them, but a reviewer could still ask.
 - **Hidden vendor APIs:** the app binds to vendor services (`com.syu.ms`) and reads system properties. That's allowed, but if a reviewer reads it as interfering with other apps, point to the Device and Network Abuse policy: the app uses only services the vendor exposes to all apps.
 - **Region:** the seeded station list, the sunset times and the default station-lookup country are for the UAE (`core/Stations.kt`, `core/DayNight.kt`, `core/StationLookup.kt`). Outside the UAE the app still works, but starts with UAE stations and Abu Dhabi sunset times. Limiting the first release to the UAE avoids misleading users elsewhere.
-- **Package name `com.nik.carradio` can never change after the first upload.** It is permanent on Play.
-- **Signing:** Play App Signing will re-sign the app. Units with the GitHub build must uninstall once before installing from Play.
+- **Package name `com.redbrickdev.carradio` can never change after the first upload.** It is permanent on Play.
+- **Two apps on one unit:** the GitHub build (`com.nik.carradio`) and the Play build install side by side. Both can claim steering-wheel keys and audio focus if both run; keep one.

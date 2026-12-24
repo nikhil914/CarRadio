@@ -30,6 +30,9 @@ android {
         }
         create("play") {
             dimension = "store"
+            // Play package, fixed for ever after the first upload. The github build keeps
+            // com.nik.carradio so installed copies, the updater and the Radio-key proxy still work.
+            applicationId = "com.redbrickdev.carradio"
             buildConfigField("boolean", "SIDELOAD", "false")
         }
     }

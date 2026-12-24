@@ -1,6 +1,6 @@
 # Tunelane on Google Play
 
-The Play Store build is the `play` flavor of the app module (`com.nik.carradio`). The `github` flavor is the sideload build that GitHub Releases and the in-app updater still use.
+The Play Store build is the `play` flavor of the app module, package `com.redbrickdev.carradio`. The `github` flavor (package `com.nik.carradio`) is the sideload build that GitHub Releases and the in-app updater still use.
 
 | | github (sideload) | play |
 |---|---|---|
@@ -11,7 +11,7 @@ The Play Store build is the `play` flavor of the app module (`com.nik.carradio`)
 | GitHub issue and firmware upload, Radio-key proxy | yes | no |
 | Output | `CarRadio-x.y.z.apk` on the release page | `Tunelane-x.y.z.aab`, artifact of the "Play bundle" workflow |
 
-Play re-signs the bundle with Google's app signing key, so a unit that has the GitHub build must uninstall it once (back up stations first: Settings, Stations and backup) before installing from Play.
+The two builds have different package names, so they install side by side as separate apps. To move stations from the GitHub build to the Play build, use Settings, Stations and backup, Back up, then Restore in the Play build.
 
 ## One-time setup
 
