@@ -34,6 +34,20 @@ import kotlinx.coroutines.delay
 import com.nik.carradio.core.ReportSender
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        /** Opens Car Radio's own notification list (floating player's bell where the system shade is blocked). */
+        const val EXTRA_NOTIFICATIONS = "open_notifications"
+    }
+
+    private fun handleIntent(i: Intent?) {
+        if (i?.getBooleanExtra(EXTRA_NOTIFICATIONS, false) == true) {
+            i.removeExtra(EXTRA_NOTIFICATIONS)
+            com.nik.carradio.core.NotificationShade.panelOpen.value = true
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); handleIntent(intent) }
+
     override fun onResume() {
         super.onResume()
         com.nik.carradio.core.Updater.onResume(this)
@@ -66,6 +80,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null && RadioController.probes.value.isEmpty()) {
             RadioController.startup()
         }
+        handleIntent(intent)
         setContent {
             val ui by UiConfig.settings.collectAsState()
             val lights by CarSignals.headlights.collectAsState()
@@ -106,12 +121,12 @@ fun buildReport(ctx: Context): String = ReportSender.build(ctx, full = true)
 
 fun copyText(ctx: Context, text: String) {
     val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    cm.setPrimaryClip(ClipData.newPlainText("Car Radio report", text))
+    cm.setPrimaryClip(ClipData.newPlainText("Tunelane report", text))
     Toast.makeText(ctx, "Copied to clipboard", Toast.LENGTH_SHORT).show()
 }
 
 fun shareText(ctx: Context, text: String) {
-    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, "Car Radio report")
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, "Tunelane report")
     runCatching { ctx.startActivity(Intent.createChooser(send, "Share report").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         .onFailure { copyText(ctx, text) }
 }

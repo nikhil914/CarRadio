@@ -80,7 +80,7 @@ object StockRadio {
         val type = DeviceInfo.prop("sys.fyt.radio_type")
         if (type.isEmpty()) return false
         if (!socFm()) { AppLog.i("Radio check: FYT radio_type=$type${if (msHandler()) ", ms_handler set" else ""} – com.syu.ms drives the tuner, the stock radio app is not needed"); return false }
-        if (proxyInstalled(ctx)) { AppLog.e("Radio check: FYT radio_type=$type – the FM chip is driven by the stock radio app, but Car Radio's Radio-key proxy replaced it. Uninstall the proxy (Settings → Apps → Radio → Uninstall updates)."); return false }
+        if (proxyInstalled(ctx)) { AppLog.e("Radio check: FYT radio_type=$type – the FM chip is driven by the stock radio app, but Tunelane's Radio-key proxy replaced it. Uninstall the proxy (Settings → Apps → Radio → Uninstall updates)."); return false }
         val pkg = pkg(ctx) ?: run { AppLog.w("Radio check: FYT radio_type=$type (FM chip driven by the stock radio app), but no stock radio app is installed"); return false }
         AppLog.i("Radio check: FYT radio_type=$type – the FM chip is driven by $pkg (radio screen: ${radioScreen(ctx, pkg)?.className ?: "not found, launcher used"})${if (start) "; starting it in the background" else ""}")
         return start && startService(ctx, pkg)
@@ -100,6 +100,6 @@ object StockRadio {
         runCatching {
             ctx.startActivity(Intent(ctx, com.nik.carradio.ui.MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NO_ANIMATION))
-        }.onFailure { AppLog.w("Could not bring Car Radio back to the front", it) }
+        }.onFailure { AppLog.w("Could not bring Tunelane back to the front", it) }
     }
 }

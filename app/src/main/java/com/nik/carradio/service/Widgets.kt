@@ -73,7 +73,7 @@ object Widgets {
         val mgr = AppWidgetManager.getInstance(ctx)
         val s = RadioController.state
         val saved = StationLogic.find(StationStore.data.value, s.band, s.freqKhz)
-        val name = s.stationName.ifBlank { saved?.name ?: "Car Radio" }
+        val name = s.stationName.ifBlank { saved?.name ?: "Tunelane" }
         val freq = "${Freq.format(s.band, s.freqKhz)} ${Freq.unit(s.band)}" +
             (s.radioText.ifBlank { Pty.name(s.pty) }.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "") +
             (if (!s.powered) " · off" else "")

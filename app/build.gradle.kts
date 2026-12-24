@@ -6,15 +6,32 @@ plugins {
 
 android {
     namespace = "com.nik.carradio"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.nik.carradio"
         // Head units in the field run Android 6 – 13; 21 keeps even very old units installable.
         minSdk = 21
-        targetSdk = 34
-        versionCode = 21
-        versionName = "1.6.5"
+        // Google Play has required API 36 for new apps and updates since 31 August 2026.
+        targetSdk = 36
+        versionCode = 23
+        versionName = "1.7.0"
+    }
+
+    // github: sideload build from GitHub Releases, with the in-app updater and the developer tools.
+    // play: Google Play build. Play updates it, so no self-updater, no install or all-packages
+    // permission, and no firmware upload or Radio-key proxy (a separate system-app replacement).
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+            isDefault = true
+            buildConfigField("boolean", "SIDELOAD", "true")
+        }
+        create("play") {
+            dimension = "store"
+            buildConfigField("boolean", "SIDELOAD", "false")
+        }
     }
 
     signingConfigs {
@@ -26,7 +43,8 @@ android {
             keyAlias = "carradio"
             keyPassword = "carradio"
         }
-        // Release key from CI secrets. Without it, release builds fall back to the sideload key.
+        // Release key from CI secrets (also the Play upload key). Without it, github releases
+        // fall back to the sideload key and the play release is built unsigned.
         val releaseKeystore = System.getenv("CARRADIO_KEYSTORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
         if (releaseKeystore != null) {
             create("release") {
@@ -48,9 +66,12 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("sideload")
+            // Signed per flavor below: a build type's key would win over the flavor's.
         }
     }
+    productFlavors.getByName("github").signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("sideload")
+    // The Play build must never carry the committed sideload key.
+    productFlavors.getByName("play").signingConfig = signingConfigs.findByName("release")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -72,6 +93,9 @@ android {
                 if (project.findProperty("screenshots") == null) it.exclude("**/ScreenshotTest*")
                 it.systemProperty("roborazzi.test.record", "true")
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+                // Maven Central answers HTTP 429 for the large android-all jar; fetch it from Google's Maven Central mirror.
+                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+                it.systemProperty("robolectric.dependency.repo.id", "google-maven-central")
                 // Full assertion messages in the CI log.
                 it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL; events("failed") }
             }

@@ -119,7 +119,7 @@ class RadioService : Service() {
             .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE, title)
             .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, subtitle)
             .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, freq)
-            .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Car Radio · $group")
+            .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Tunelane · $group")
             .build())
         s.setPlaybackState(PlaybackStateCompat.Builder()
             .setActions(PlaybackStateCompat.ACTION_PLAY or PlaybackStateCompat.ACTION_PAUSE or PlaybackStateCompat.ACTION_PLAY_PAUSE or

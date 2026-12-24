@@ -95,6 +95,12 @@ object FloatingPlayer {
         button(R.drawable.ic_fl_prev) { RadioController.stationStep(false) }
         power = button(R.drawable.ic_fl_power, primary = true) { RadioController.powerToggle() }
         button(R.drawable.ic_fl_next) { RadioController.stationStep(true) }
+        // Notification shade for units whose firmware blocks the swipe-down; Car Radio's own list where even that is blocked.
+        button(R.drawable.ic_fl_notif) {
+            if (com.nik.carradio.core.NotificationShade.systemWorks(ctx) != false && com.nik.carradio.core.NotificationShade.expandSystem(ctx)) return@button
+            ctx.startActivity(Intent(ctx, MainActivity::class.java).putExtra(MainActivity.EXTRA_NOTIFICATIONS, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+        }
         button(R.drawable.ic_fl_close) { dismissed = true; hide() }.apply { layoutParams = LinearLayout.LayoutParams(dp(44), dp(56)).apply { marginStart = dp(6) }; background = null }
 
         @Suppress("DEPRECATION")
