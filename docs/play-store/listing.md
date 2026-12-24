@@ -64,8 +64,10 @@ No account, no ads and no tracking.
 |---|---|---|
 | App icon | `icon-512.png` | 512 × 512 PNG |
 | Feature graphic | `feature-graphic.png` | 1024 × 500 PNG, no transparency |
-| Phone screenshots, in this order | `screenshots/phone_1_radio.png` … `phone_5_song_history.png` | 1080 × 1920 |
-| 7-inch and 10-inch tablet screenshots | `screenshots/headunit_1_radio.png` … `headunit_4_classic.png` | 1280 × 720 |
+| Phone screenshots, in this order | `screenshots/headunit_1_radio.png`, `headunit_2_stations.png`, `headunit_3_night_cruise.png`, `headunit_4_classic.png`, `phone_1_radio.png`, `phone_2_song_history.png` | 1279 × 720 landscape, then 1080 × 1920 portrait |
+| 7-inch and 10-inch tablet screenshots | `screenshots/headunit_1_radio.png` … `headunit_4_classic.png` | 1279 × 720 |
+
+The head-unit screens go first because that is where the app is used. Play accepts landscape phone screenshots.
 
 Screenshots are rendered from the real screens by `StoreScreenshotTest` (workflow "Store screenshots"). Station names and songs in them are made up.
 

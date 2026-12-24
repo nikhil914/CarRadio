@@ -10,6 +10,7 @@ These were checked in code or by CI only; nobody has run the Play build on a dev
 - **Back button:** now steps out of full screen, Diagnostics or Log, then Stations or Settings, before leaving the app (`ui/Screens.kt`). Not tried on a device.
 - **Rotation, small screens, large text:** the activity handles rotation itself (`configChanges` in the manifest) and the text-size setting scales fonts only. Phone layout seen only in Robolectric renders.
 - **Offline:** FM/AM works with no internet; station lookup and streams show a clear "No internet" message (`core/StationLookup.kt`). Not tried on a device.
+- **Small phone screens clip some layouts.** At 360 dp wide, Night cruise cuts the frequency ("101.") and its right key, and Stations truncates names (seen in the Robolectric renders). Head units and tablets look right. Phone users on Play will see this; a fix is a follow-up.
 - **Screenshots** come from Robolectric renders of the real Compose screens, not a device capture.
 
 ## Could be rejected or flagged

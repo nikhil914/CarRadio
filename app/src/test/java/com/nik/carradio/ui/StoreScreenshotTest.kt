@@ -68,16 +68,7 @@ class StoreScreenshotTest {
     @Test fun phone1Radio() = capture("phone_1_radio")
 
     @Config(qualifiers = "w360dp-h640dp-port-xxhdpi")
-    @Test fun phone2Stations() = capture("phone_2_stations") { StationsScreen() }
-
-    @Config(qualifiers = "w360dp-h640dp-port-xxhdpi")
-    @Test fun phone3NightCruise() = capture("phone_3_night_cruise", ScreenStyle.CRUISE)
-
-    @Config(qualifiers = "w360dp-h640dp-port-xxhdpi")
-    @Test fun phone4Classic() = capture("phone_4_classic", ScreenStyle.CLASSIC)
-
-    @Config(qualifiers = "w360dp-h640dp-port-xxhdpi")
-    @Test fun phone5SongHistory() { history(); capture("phone_5_song_history") { SongHistoryDialog {} } }
+    @Test fun phone2SongHistory() { history(); capture("phone_2_song_history") { SongHistoryDialog {} } }
 
     @Config(qualifiers = "w853dp-h480dp-land-hdpi")
     @Test fun headUnit1Radio() = capture("headunit_1_radio")

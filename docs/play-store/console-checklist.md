@@ -36,7 +36,7 @@ Texts to paste are in `listing.md`, `app-content.md` and `testing.md` in this fo
 12. Advertising ID: "No".
 13. Privacy policy: `https://nikhil914.github.io/tunelane/privacy/`
 14. App category: Music & Audio. Contact email: [your public email]. Website (optional): `https://nikhil914.github.io/`
-15. Main store listing: paste App name, Short description and Full description from `listing.md`. Upload `icon-512.png`, `feature-graphic.png`, phone screenshots `phone_1` to `phone_5` in order, and `headunit_1` to `headunit_4` as 7-inch and 10-inch tablet screenshots. Save.
+15. Main store listing: paste App name, Short description and Full description from `listing.md`. Upload `icon-512.png`, `feature-graphic.png`, phone screenshots in the order listed in `listing.md` (head-unit screens first), and `headunit_1` to `headunit_4` as 7-inch and 10-inch tablet screenshots. Save.
 
 ## Internal testing
 
