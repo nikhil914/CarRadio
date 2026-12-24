@@ -1,8 +1,8 @@
 name: Play bundle
 
 # Builds the signed Google Play bundle (.aab) for upload in Play Console.
-# Needs the release key secrets: CARRADIO_KEYSTORE_BASE64, CARRADIO_KEYSTORE_PASSWORD,
-# CARRADIO_KEY_ALIAS, CARRADIO_KEY_PASSWORD (see docs/play-store/README.md).
+# Needs the release key secrets: RELEASE_KEYSTORE_BASE64, RELEASE_KEYSTORE_PASSWORD,
+# RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD (see docs/play-store/README.md).
 on:
   workflow_dispatch:
 
@@ -24,17 +24,17 @@ jobs:
 
       - name: Write the release key
         env:
-          KEYSTORE_B64: ${{ secrets.CARRADIO_KEYSTORE_BASE64 }}
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         run: |
-          if [ -z "$KEYSTORE_B64" ]; then echo "::error::Secret CARRADIO_KEYSTORE_BASE64 is not set"; exit 1; fi
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::Secret RELEASE_KEYSTORE_BASE64 is not set"; exit 1; fi
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "CARRADIO_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
       - name: Build signed bundle
         env:
-          CARRADIO_KEYSTORE_PASSWORD: ${{ secrets.CARRADIO_KEYSTORE_PASSWORD }}
-          CARRADIO_KEY_ALIAS: ${{ secrets.CARRADIO_KEY_ALIAS }}
-          CARRADIO_KEY_PASSWORD: ${{ secrets.CARRADIO_KEY_PASSWORD }}
+          CARRADIO_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          CARRADIO_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          CARRADIO_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: ./gradlew :app:bundlePlayRelease
 
       - name: Name the bundle
@@ -43,6 +43,9 @@ jobs:
           VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           cp app/build/outputs/bundle/playRelease/app-play-release.aab "Tunelane-$VERSION.aab"
           echo "file=Tunelane-$VERSION.aab" >> "$GITHUB_OUTPUT"
+          # Fail if the bundle came out unsigned; print the upload certificate otherwise.
+          keytool -printcert -jarfile "Tunelane-$VERSION.aab" | tee cert.txt
+          grep -q "SHA256:" cert.txt || { echo "::error::The bundle is not signed"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:

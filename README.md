@@ -115,10 +115,10 @@ The `keystore/sideload.jks` key (password `carradio`) is committed so local and 
 
 | Secret | Value |
 | --- | --- |
-| `CARRADIO_KEYSTORE_BASE64` | the release keystore, base64 encoded |
-| `CARRADIO_KEYSTORE_PASSWORD` | keystore password |
-| `CARRADIO_KEY_ALIAS` | key alias |
-| `CARRADIO_KEY_PASSWORD` | key password |
+| `RELEASE_KEYSTORE_BASE64` | the release keystore, base64 encoded |
+| `RELEASE_KEYSTORE_PASSWORD` | keystore password |
+| `RELEASE_KEY_ALIAS` | key alias |
+| `RELEASE_KEY_PASSWORD` | key password |
 
 Without these secrets the release workflows fall back to the sideload key. Moving an installed copy from the sideload key to the release key needs one uninstall and reinstall, because Android only installs updates signed with the same key.
 

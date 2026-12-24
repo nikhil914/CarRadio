@@ -10,10 +10,10 @@ Texts to paste are in `listing.md`, `app-content.md` and `testing.md` in this fo
    ```
    Store the file and both passwords in your password manager. Never commit them.
 2. **Add 4 repository secrets** in GitHub, CarRadio, Settings, Secrets and variables, Actions, New repository secret:
-   - `CARRADIO_KEYSTORE_BASE64`: run `base64 -w0 tunelane-release.jks` (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("tunelane-release.jks"))`) and paste the output
-   - `CARRADIO_KEYSTORE_PASSWORD`: the keystore password
-   - `CARRADIO_KEY_ALIAS`: `tunelane`
-   - `CARRADIO_KEY_PASSWORD`: the key password
+   - `RELEASE_KEYSTORE_BASE64`: run `base64 -w0 tunelane-release.jks` (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("tunelane-release.jks"))`) and paste the output
+   - `RELEASE_KEYSTORE_PASSWORD`: the keystore password
+   - `RELEASE_KEY_ALIAS`: `tunelane`
+   - `RELEASE_KEY_PASSWORD`: the key password
 3. **Merge the pull request**, then GitHub, Actions, "Play bundle", Run workflow on `main`. Download `Tunelane-play-bundle` (the `.aab`) and `Tunelane-mapping`.
 
 ## Create the app

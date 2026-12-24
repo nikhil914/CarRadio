@@ -21,8 +21,8 @@ Play re-signs the bundle with Google's app signing key, so a unit that has the G
    ```
    Keep the file and both passwords somewhere safe, outside the repository. It signs the GitHub releases and is the Play upload key.
 2. **Repository secrets** (GitHub, Settings, Secrets and variables, Actions):
-   - `CARRADIO_KEYSTORE_BASE64`: output of `base64 -w0 tunelane-release.jks` (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("tunelane-release.jks"))`)
-   - `CARRADIO_KEYSTORE_PASSWORD`, `CARRADIO_KEY_ALIAS` (`tunelane`), `CARRADIO_KEY_PASSWORD`
+   - `RELEASE_KEYSTORE_BASE64`: output of `base64 -w0 tunelane-release.jks` (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("tunelane-release.jks"))`)
+   - `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` (`tunelane`), `RELEASE_KEY_PASSWORD`
 3. **Play Console:** create the app "Tunelane", default language English, App, Free. Keep Play App Signing on (Google holds the app signing key, you only hold the upload key).
 
 ## Each release
