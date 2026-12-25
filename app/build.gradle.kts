@@ -14,8 +14,8 @@ android {
         minSdk = 21
         // Google Play has required API 36 for new apps and updates since 31 August 2026.
         targetSdk = 36
-        versionCode = 23
-        versionName = "1.7.0"
+        versionCode = 24
+        versionName = "1.7.1"
     }
 
     // github: sideload build from GitHub Releases, with the in-app updater and the developer tools.
@@ -33,6 +33,8 @@ android {
             // Play package, fixed for ever after the first upload. The github build keeps
             // com.nik.carradio so installed copies, the updater and the Radio-key proxy still work.
             applicationId = "com.redbrickdev.carradio"
+            // Play's automatic protection needs API 24+. The github build keeps 21 for old units.
+            minSdk = 24
             buildConfigField("boolean", "SIDELOAD", "false")
         }
     }
