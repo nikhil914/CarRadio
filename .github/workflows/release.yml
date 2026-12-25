@@ -46,7 +46,7 @@ jobs:
           CARRADIO_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           CARRADIO_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           CARRADIO_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: ./gradlew testGithubDebugUnitTest lintGithubDebug :app:assembleGithubRelease :radioproxy:assembleRelease
+        run: ./gradlew testGithubDebugUnitTest lintGithubDebug :app:assembleGithubRelease :radioproxy:assembleRelease :app:bundlePlayRelease
 
       - name: Name the APK
         id: apk
@@ -60,6 +60,14 @@ jobs:
           cp app/build/outputs/apk/github/release/app-github-release.apk "$OUT"
           cp radioproxy/build/outputs/apk/aospTestkey/release/radioproxy-aospTestkey-release.apk CarRadio-proxy-aospTestkey.apk
           cp radioproxy/build/outputs/apk/aospPlatform/release/radioproxy-aospPlatform-release.apk CarRadio-proxy-aospPlatform.apk
+          # Google Play bundle, only when the release key is set (Play rejects unsigned bundles).
+          AAB=""
+          if [ -n "$CARRADIO_KEYSTORE_FILE" ]; then
+            AAB="Tunelane-$VERSION.aab"
+            cp app/build/outputs/bundle/playRelease/app-play-release.aab "$AAB"
+            keytool -printcert -jarfile "$AAB" | grep -q "SHA256:" || { echo "::error::The bundle is not signed"; exit 1; }
+          fi
+          echo "aab=$AAB" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "file=$OUT" >> "$GITHUB_OUTPUT"
           echo "sha=$(sha256sum "$OUT" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
@@ -72,12 +80,14 @@ jobs:
 
           SHA-256: \`${{ steps.apk.outputs.sha }}\`
 
+          Tunelane-*.aab is the signed Google Play bundle (package com.redbrickdev.carradio), for upload in Play Console only. It does not install on a device.
+
           Optional Radio-key proxy (replaces the unit's com.syu.radio so its Radio icon opens Tunelane).
           Install only the one named in Tunelane → Settings → Radio key. Undo: Settings → Apps → Radio → Uninstall updates."
           if gh release view "${{ steps.apk.outputs.tag }}" >/dev/null 2>&1; then
-            gh release upload "${{ steps.apk.outputs.tag }}" "${{ steps.apk.outputs.file }}" CarRadio-proxy-*.apk --clobber
+            gh release upload "${{ steps.apk.outputs.tag }}" "${{ steps.apk.outputs.file }}" CarRadio-proxy-*.apk ${{ steps.apk.outputs.aab }} --clobber
           else
-            gh release create "${{ steps.apk.outputs.tag }}" "${{ steps.apk.outputs.file }}" CarRadio-proxy-*.apk \
+            gh release create "${{ steps.apk.outputs.tag }}" "${{ steps.apk.outputs.file }}" CarRadio-proxy-*.apk ${{ steps.apk.outputs.aab }} \
               --target "${{ github.sha }}" --title "Tunelane ${{ steps.apk.outputs.tag }}" \
               --notes "$NOTES" --generate-notes
           fi
